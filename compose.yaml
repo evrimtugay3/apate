@@ -1,0 +1,31 @@
+name: apate
+
+services:
+  apate-app:
+    build: .
+    environment:
+      APATE_PUBLIC_ORIGIN: ${APATE_PUBLIC_ORIGIN:-https://apate.evrimmutlu.io}
+      APATE_SECURE_COOKIE: 'true'
+      APATE_TRUST_PROXY: 'true'
+      APATE_BOOTSTRAP_PASSWORDS: ${APATE_BOOTSTRAP_PASSWORDS:-}
+    volumes:
+      - school-data:/var/lib/apate
+    networks:
+      proxy:
+        aliases:
+          - apate-app
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  school-data:
+
+networks:
+  proxy:
+    external: true
+    name: ${APATE_PROXY_NETWORK:-charmapp_default}
